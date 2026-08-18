@@ -1,11 +1,11 @@
 <?php
 /**
- * Uninstall script for Geo Shortcode for WooCommerce
+ * Uninstall script for Geo Content Shortcode for WooCommerce
  *
  * This file is executed when the plugin is deleted via the WordPress admin.
  * It cleans up all plugin data from the database.
  *
- * @package Geo_Shortcode_WooCommerce
+ * @package Geo_Content_Shortcode_For_WooCommerce
  * @since 1.0.0
  */
 
@@ -40,16 +40,6 @@ function wgc_uninstall_cleanup() {
     foreach ($transient_keys as $transient_key) {
         delete_option($transient_key);
     }
-
-    // Clean up user meta if any (for future features)
-    // Using prepared statement with proper LIKE escaping
-    $wpdb->query(
-        $wpdb->prepare(
-            "DELETE FROM {$wpdb->usermeta}
-             WHERE meta_key LIKE %s",
-            $wpdb->esc_like('wgc_') . '%'
-        )
-    );
 
     // Clean up any scheduled cron jobs (if implemented in future)
     wp_clear_scheduled_hook('wgc_cleanup_transients');
