@@ -1,15 +1,14 @@
 <?php
 /**
- * Plugin Name: Geo Shortcode for WooCommerce
- * Plugin URI: 
- * Description: Display content based on visitor location using WooCommerce's geolocation. Supports [geo_content] and legacy [group] shortcodes.
+ * Plugin Name: Geo Content Shortcode for WooCommerce
+ * Plugin URI:
+ * Description: Display or hide content by visitor country using WooCommerce geolocation, with fallback text and an admin debug shortcode.
  * Version: 1.0.0
  * Author: Mike Sewell
  * Author URI: https://sonicpixel.ca
  * License: GPL v2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain: woo-geo-shortcode
- * Domain Path: /languages
+ * Text Domain: geo-content-shortcode-for-woocommerce
  * Requires at least: 5.0
  * Requires PHP: 7.2
  * WC requires at least: 3.0
@@ -22,15 +21,15 @@ if (!defined('ABSPATH')) {
 }
 
 // Define plugin constants
-define('WGC_PLUGIN_VERSION', '1.0.0');
-define('WGC_PLUGIN_DIR', plugin_dir_path(__FILE__));
-define('WGC_PLUGIN_URL', plugin_dir_url(__FILE__));
-define('WGC_PLUGIN_BASENAME', plugin_basename(__FILE__));
+define('GCSWC_PLUGIN_VERSION', '1.0.0');
+define('GCSWC_PLUGIN_DIR', plugin_dir_path(__FILE__));
+define('GCSWC_PLUGIN_URL', plugin_dir_url(__FILE__));
+define('GCSWC_PLUGIN_BASENAME', plugin_basename(__FILE__));
 
 /**
  * Main plugin class
  */
-class WooCommerce_Geo_Content {
+class Geo_Content_Shortcode_For_WooCommerce {
     
     /**
      * Instance of this class
@@ -55,12 +54,8 @@ class WooCommerce_Geo_Content {
         add_action('init', array($this, 'init'));
         add_action('admin_notices', array($this, 'check_dependencies'));
         
-        // Register activation/deactivation hooks
-        register_activation_hook(__FILE__, array($this, 'activate'));
-        register_deactivation_hook(__FILE__, array($this, 'deactivate'));
-        
         // Add plugin action links
-        add_filter('plugin_action_links_' . WGC_PLUGIN_BASENAME, array($this, 'add_action_links'));
+        add_filter('plugin_action_links_' . GCSWC_PLUGIN_BASENAME, array($this, 'add_action_links'));
     }
     
     /**
@@ -73,10 +68,8 @@ class WooCommerce_Geo_Content {
         add_shortcode('geo_content', array($this, 'geo_content_shortcode'));
         add_shortcode('group', array($this, 'compat_group_shortcode'));
         
-        // Debug shortcode (disabled by default)
-        if (defined('WP_DEBUG') && WP_DEBUG) {
-            add_shortcode('debug_geo', array($this, 'debug_geo_shortcode'));
-        }
+        // Always register; output is gated by manage_options
+        add_shortcode('debug_geo', array($this, 'debug_geo_shortcode'));
         
         // Ensure WooCommerce geolocation is initialized
         $this->ensure_woocommerce_geolocation();
@@ -85,19 +78,19 @@ class WooCommerce_Geo_Content {
     /**
      * Plugin activation
      */
-    public function activate() {
+    public static function activate() {
         // Check if WooCommerce is active
         if (!class_exists('WooCommerce')) {
-            deactivate_plugins(WGC_PLUGIN_BASENAME);
+            deactivate_plugins(GCSWC_PLUGIN_BASENAME);
             wp_die(
-                esc_html__('Geo Shortcode for WooCommerce requires WooCommerce to be installed and active.', 'woo-geo-shortcode'),
-                esc_html__('Plugin Activation Error', 'woo-geo-shortcode'),
+                esc_html__('Geo Content Shortcode for WooCommerce requires WooCommerce to be installed and active.', 'geo-content-shortcode-for-woocommerce'),
+                esc_html__('Plugin Activation Error', 'geo-content-shortcode-for-woocommerce'),
                 array('back_link' => true)
             );
         }
         
         // Set default options if needed
-        $this->set_default_options();
+        self::set_default_options();
         
         // Clear any cached data
         flush_rewrite_rules();
@@ -106,7 +99,7 @@ class WooCommerce_Geo_Content {
     /**
      * Plugin deactivation
      */
-    public function deactivate() {
+    public static function deactivate() {
         // Clean up if needed
         flush_rewrite_rules();
     }
@@ -114,9 +107,9 @@ class WooCommerce_Geo_Content {
     /**
      * Set default plugin options
      */
-    private function set_default_options() {
+    private static function set_default_options() {
         // Add version to database
-        update_option('wgc_version', WGC_PLUGIN_VERSION);
+        update_option('wgc_version', GCSWC_PLUGIN_VERSION);
         
         // Set default settings if they don't exist
         if (get_option('wgc_fallback_behavior') === false) {
@@ -128,21 +121,25 @@ class WooCommerce_Geo_Content {
      * Check plugin dependencies
      */
     public function check_dependencies() {
+        if (!current_user_can('activate_plugins')) {
+            return;
+        }
+
         if (!class_exists('WooCommerce')) {
             echo '<div class="notice notice-error"><p>';
-            echo '<strong>' . esc_html__('Geo Shortcode for WooCommerce:', 'woo-geo-shortcode') . '</strong> ';
-            echo esc_html__('WooCommerce must be installed and active for the geolocation features to work properly.', 'woo-geo-shortcode');
+            echo '<strong>' . esc_html__('Geo Content Shortcode for WooCommerce:', 'geo-content-shortcode-for-woocommerce') . '</strong> ';
+            echo esc_html__('WooCommerce must be installed and active for the geolocation features to work properly.', 'geo-content-shortcode-for-woocommerce');
             echo '</p></div>';
         }
 
         // Check if geolocation is enabled in WooCommerce
         if (class_exists('WooCommerce') && get_option('woocommerce_default_customer_address') !== 'geolocation') {
             echo '<div class="notice notice-warning is-dismissible"><p>';
-            echo '<strong>' . esc_html__('Geo Shortcode for WooCommerce:', 'woo-geo-shortcode') . '</strong> ';
+            echo '<strong>' . esc_html__('Geo Content Shortcode for WooCommerce:', 'geo-content-shortcode-for-woocommerce') . '</strong> ';
             /* translators: %1$s: opening link tag, %2$s: closing link tag */
             echo sprintf(
                 wp_kses(
-                    __('For best results, enable geolocation in %1$sWooCommerce Settings%2$s.', 'woo-geo-shortcode'),
+                    __('For best results, enable geolocation in %1$sWooCommerce Settings%2$s.', 'geo-content-shortcode-for-woocommerce'),
                     array('a' => array('href' => array()))
                 ),
                 '<a href="' . esc_url(admin_url('admin.php?page=wc-settings')) . '">',
@@ -157,9 +154,20 @@ class WooCommerce_Geo_Content {
      */
     public function add_action_links($links) {
         $action_links = array(
-            '<a href="' . esc_url(admin_url('admin.php?page=wc-settings')) . '">' . esc_html__('Settings', 'woo-geo-shortcode') . '</a>',
+            '<a href="' . esc_url(admin_url('admin.php?page=wc-settings')) . '">' . esc_html__('Settings', 'geo-content-shortcode-for-woocommerce') . '</a>',
         );
         return array_merge($action_links, $links);
+    }
+
+    /**
+     * Render shortcode inner content or fallback HTML safely
+     */
+    private function render_allowed_content($content) {
+        if ($content === null || $content === '') {
+            return '';
+        }
+
+        return do_shortcode(wp_kses_post($content));
     }
     
     /**
@@ -181,7 +189,6 @@ class WooCommerce_Geo_Content {
         // Sanitize attributes
         $attributes['country'] = sanitize_text_field($attributes['country']);
         $attributes['exclude'] = sanitize_text_field($attributes['exclude']);
-        // Note: fallback content should go through do_shortcode, not be sanitized
         
         // Get visitor's country
         $visitor_country = $this->get_visitor_country();
@@ -190,9 +197,9 @@ class WooCommerce_Geo_Content {
         if (empty($visitor_country)) {
             $fallback_behavior = get_option('wgc_fallback_behavior', 'hide');
             if ($fallback_behavior === 'show') {
-                return do_shortcode($content);
+                return $this->render_allowed_content($content);
             }
-            return $attributes['fallback'];
+            return $this->render_allowed_content($attributes['fallback']);
         }
         
         // Process include countries
@@ -204,9 +211,9 @@ class WooCommerce_Geo_Content {
             });
 
             if (in_array($visitor_country, $allowed_countries, true)) {
-                return do_shortcode($content);
+                return $this->render_allowed_content($content);
             } else {
-                return do_shortcode($attributes['fallback']);
+                return $this->render_allowed_content($attributes['fallback']);
             }
         }
 
@@ -219,20 +226,24 @@ class WooCommerce_Geo_Content {
             });
 
             if (!in_array($visitor_country, $excluded_countries, true)) {
-                return do_shortcode($content);
+                return $this->render_allowed_content($content);
             } else {
-                return do_shortcode($attributes['fallback']);
+                return $this->render_allowed_content($attributes['fallback']);
             }
         }
         
         // If no country rules specified, show content to everyone
-        return do_shortcode($content);
+        return $this->render_allowed_content($content);
     }
     
     /**
      * Compatibility shortcode for legacy [group] tags
      */
     public function compat_group_shortcode($atts, $content = null) {
+        if (empty($content)) {
+            return '';
+        }
+
         // Get the group name (first attribute without a key)
         $group_name = isset($atts[0]) ? $atts[0] : '';
         
@@ -255,7 +266,7 @@ class WooCommerce_Geo_Content {
         }
         
         // If no mapping found, show content to everyone
-        return do_shortcode($content);
+        return $this->render_allowed_content($content);
     }
     
     /**
@@ -270,10 +281,10 @@ class WooCommerce_Geo_Content {
         $ip = $this->get_visitor_ip();
 
         $output = '<div style="padding: 10px; background: #f0f0f0; border: 1px solid #ccc; margin: 10px 0;">';
-        $output .= '<strong>' . esc_html__('Geo Debug Info:', 'woo-geo-shortcode') . '</strong><br>';
-        $output .= esc_html__('Detected Country: ', 'woo-geo-shortcode') . esc_html($country ?: 'Unable to detect') . '<br>';
-        $output .= esc_html__('IP Address: ', 'woo-geo-shortcode') . esc_html($ip ?: 'Unable to detect') . '<br>';
-        $output .= esc_html__('Detection Method: ', 'woo-geo-shortcode') . esc_html($this->get_last_detection_method());
+        $output .= '<strong>' . esc_html__('Geo Debug Info:', 'geo-content-shortcode-for-woocommerce') . '</strong><br>';
+        $output .= esc_html__('Detected Country: ', 'geo-content-shortcode-for-woocommerce') . esc_html($country ?: 'Unable to detect') . '<br>';
+        $output .= esc_html__('IP Address: ', 'geo-content-shortcode-for-woocommerce') . esc_html($ip ?: 'Unable to detect') . '<br>';
+        $output .= esc_html__('Detection Method: ', 'geo-content-shortcode-for-woocommerce') . esc_html($this->get_last_detection_method());
         $output .= '</div>';
 
         return $output;
@@ -298,14 +309,16 @@ class WooCommerce_Geo_Content {
             return '';
         }
 
-        // Check cache first
+        // Check cache first (skip when IP is unknown to avoid colliding visitors)
         $ip_address = $this->get_visitor_ip();
-        $cache_key = 'wgc_country_' . md5($ip_address);
-        $cached_country = get_transient($cache_key);
+        $cache_key = ($ip_address !== '') ? 'wgc_country_' . md5($ip_address) : '';
+        if ($cache_key !== '') {
+            $cached_country = get_transient($cache_key);
 
-        if ($cached_country !== false) {
-            $this->last_detection_method = 'Cache';
-            return $cached_country;
+            if ($cached_country !== false) {
+                $this->last_detection_method = 'Cache';
+                return $cached_country;
+            }
         }
 
         // Try multiple detection methods
@@ -321,20 +334,25 @@ class WooCommerce_Geo_Content {
         
         // Method 2: WooCommerce Geolocation class
         if (empty($country) && class_exists('WC_Geolocation')) {
-            // Apply rate limiting
-            $rate_limit_key = 'wgc_rate_limit_' . md5($ip_address);
-            $attempts = get_transient($rate_limit_key);
+            $allow_lookup = true;
+            if ($ip_address !== '') {
+                $rate_limit_key = 'wgc_rate_limit_' . md5($ip_address);
+                $attempts = get_transient($rate_limit_key);
 
-            if ($attempts === false || $attempts < 10) {
+                if ($attempts !== false && $attempts >= 10) {
+                    $allow_lookup = false;
+                } else {
+                    set_transient($rate_limit_key, ($attempts ?: 0) + 1, HOUR_IN_SECONDS);
+                }
+            }
+
+            if ($allow_lookup) {
                 $location = WC_Geolocation::geolocate_ip($ip_address);
 
                 if (!empty($location['country'])) {
                     $country = $location['country'];
                     $this->last_detection_method = 'WC Geolocation';
                 }
-
-                // Update rate limit counter
-                set_transient($rate_limit_key, ($attempts ?: 0) + 1, HOUR_IN_SECONDS);
             }
         }
         
@@ -352,7 +370,9 @@ class WooCommerce_Geo_Content {
             $country = strtoupper($country);
             // Validate country code before caching
             if (preg_match('/^[A-Z]{2}$/', $country)) {
-                set_transient($cache_key, $country, 12 * HOUR_IN_SECONDS);
+                if ($cache_key !== '') {
+                    set_transient($cache_key, $country, 12 * HOUR_IN_SECONDS);
+                }
             } else {
                 $country = ''; // Invalid country code
             }
@@ -369,26 +389,6 @@ class WooCommerce_Geo_Content {
             return WC_Geolocation::get_ip_address();
         }
 
-        // Fallback IP detection
-        $ip_keys = array('HTTP_CLIENT_IP', 'HTTP_X_FORWARDED_FOR', 'REMOTE_ADDR');
-        foreach ($ip_keys as $key) {
-            if (array_key_exists($key, $_SERVER) === true) {
-                $ip = sanitize_text_field(wp_unslash($_SERVER[$key]));
-                // Handle comma-separated IPs (from proxies)
-                if (strpos($ip, ',') !== false) {
-                    $ips = explode(',', $ip);
-                    $ip = trim($ips[0]);
-                }
-                $ip = trim($ip);
-
-                // Validate IP (including IPv6)
-                if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) !== false) {
-                    return $ip;
-                }
-            }
-        }
-
-        // Last resort - sanitize and validate REMOTE_ADDR
         if (isset($_SERVER['REMOTE_ADDR'])) {
             $ip = sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR']));
             if (filter_var($ip, FILTER_VALIDATE_IP) !== false) {
@@ -425,14 +425,17 @@ class WooCommerce_Geo_Content {
     }
 }
 
+register_activation_hook(__FILE__, array('Geo_Content_Shortcode_For_WooCommerce', 'activate'));
+register_deactivation_hook(__FILE__, array('Geo_Content_Shortcode_For_WooCommerce', 'deactivate'));
+
 // Initialize the plugin
 add_action('plugins_loaded', function() {
-    WooCommerce_Geo_Content::get_instance();
+    Geo_Content_Shortcode_For_WooCommerce::get_instance();
 });
 
 // Make plugin instance available globally for developers
 if (!function_exists('wgc_plugin')) {
     function wgc_plugin() {
-        return WooCommerce_Geo_Content::get_instance();
+        return Geo_Content_Shortcode_For_WooCommerce::get_instance();
     }
 }
