@@ -2,14 +2,14 @@
 Contributors: maikunari
 Donate link: https://sonicpixel.ca/donate
 Tags: woocommerce, geolocation, country, location, geo-targeting
-Requires at least: 5.0
-Tested up to: 6.6
-Requires PHP: 7.2
+Requires at least: 6.0
+Tested up to: 7.0.4
+Requires PHP: 7.4
 Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
-WC requires at least: 3.0
-WC tested up to: 8.5
+WC requires at least: 7.0
+WC tested up to: 11.0.1
 
 Display or hide content by visitor country using WooCommerce geolocation, with fallback text and an admin debug shortcode.
 
@@ -61,9 +61,9 @@ By default the inner content is hidden and the `fallback` attribute is shown (if
 
 = Requirements =
 
-* WordPress 5.0 or higher
-* WooCommerce 3.0 or higher
-* PHP 7.2 or higher
+* WordPress 6.0 or higher
+* WooCommerce 7.0 or higher
+* PHP 7.4 or higher
 * For IP-based detection, set WooCommerce > Settings > General > Default customer location to Geolocate
 
 == Installation ==
@@ -105,6 +105,9 @@ Developers can use the `wgc_override_country` filter:
 });`
 
 == Screenshots ==
+
+1. Content shown to a visitor in an included country, and the fallback text shown to everyone else.
+2. The admin-only [debug_geo] shortcode output, showing detected country, IP and detection method.
 
 == Changelog ==
 

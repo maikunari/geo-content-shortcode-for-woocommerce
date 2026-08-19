@@ -5,13 +5,13 @@
  * Version: 1.0.0
  * Author: Mike Sewell
  * Author URI: https://sonicpixel.io
- * License: GPL v2 or later
- * License URI: https://www.gnu.org/licenses/gpl-2.0.html
+ * License:           GPLv2 or later
+ * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: geo-content-shortcode-for-woocommerce
- * Requires at least: 5.0
- * Requires PHP: 7.2
- * WC requires at least: 3.0
- * WC tested up to: 8.5
+ * Requires at least: 6.0
+ * Requires PHP: 7.4
+ * WC requires at least: 7.0
+ * WC tested up to:   11.0.1
  */
 
 // Prevent direct access
