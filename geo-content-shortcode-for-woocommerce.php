@@ -4,7 +4,7 @@
  * Description: Display or hide content by visitor country using WooCommerce geolocation, with fallback text and an admin debug shortcode.
  * Version: 1.0.0
  * Author: Mike Sewell
- * Author URI: https://sonicpixel.ca
+ * Author URI: https://sonicpixel.io
  * License: GPL v2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: geo-content-shortcode-for-woocommerce
