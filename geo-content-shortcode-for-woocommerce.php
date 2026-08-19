@@ -1,7 +1,6 @@
 <?php
 /**
  * Plugin Name: Geo Content Shortcode for WooCommerce
- * Plugin URI:
  * Description: Display or hide content by visitor country using WooCommerce geolocation, with fallback text and an admin debug shortcode.
  * Version: 1.0.0
  * Author: Mike Sewell

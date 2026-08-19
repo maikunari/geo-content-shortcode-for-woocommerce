@@ -1,5 +1,20 @@
 # Review: wordpress.org submission prep (branch `arjuna/geo-content-shortcode-org-rename-readme`)
 
+> **Resolution addendum (2026-08-19).** The brief has since been executed in commits
+> `a34a7e4`, `538801c`, `885f077`, and `7bf6a54`, and re-verified end to end. Resolved:
+> items 1–7 (rename, text domain, readme rewrite, `[group]` scrub, escaping via
+> `render_allowed_content()`), 9 (screenshot entries dropped), 10–13, 16, 17, and the
+> readme portions of 14, 19, 20, 21 (class renamed to `Geo_Content_Shortcode_For_WooCommerce`,
+> constants to `GCSWC_*`, `Domain Path` and empty `Plugin URI` removed, precedence
+> documented, `wgc_fallback_behavior` documented honestly as WP-CLI-only). All stored
+> `wgc_*` keys remain intact. Still open, needing the human: item 8/18 version metadata
+> (`Tested up to: 6.6`, `WC tested up to: 8.5`, `Requires PHP: 7.2` — bump only after real
+> testing; consider `Requires Plugins: woocommerce` and an HPOS declaration), screenshots
+> if any are wanted (`== Screenshots ==` is present but empty), and item 15's `[group]`
+> fail-open behavior (left as-is deliberately; the shim gained only an empty-content guard
+> and the shared escaping helper — mappings and `wgc_group_mappings` filter untouched).
+> The original findings below describe the pre-fix state and are kept for the record.
+
 **Verdict: the brief was not executed.** The only change on this branch is a staged,
 **uncommitted** `git mv woo-geo-shortcode.php → geo-content-shortcode-for-woocommerce.php`
 (100% similarity, zero content changes; `git log` still shows only the import commit
