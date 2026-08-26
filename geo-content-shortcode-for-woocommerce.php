@@ -3,7 +3,7 @@
  * Plugin Name: Geo Content Shortcode for WooCommerce
  * Description: Display or hide content by visitor country using WooCommerce geolocation, with fallback text and an admin debug shortcode.
  * Version: 1.0.0
- * Author: Mike Sewell
+ * Author: Sonic Pixel
  * Author URI: https://sonicpixel.io
  * License:           GPLv2 or later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
