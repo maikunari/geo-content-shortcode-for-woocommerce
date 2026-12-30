@@ -3,13 +3,13 @@ Contributors: maikunari
 Donate link: https://sonicpixel.ca/donate
 Tags: woocommerce, geolocation, country, location, geo-targeting
 Requires at least: 6.0
-Tested up to: 7.0.4
+Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 WC requires at least: 7.0
-WC tested up to: 11.0.1
+WC tested up to: 11.3
 
 Display or hide content by visitor country using WooCommerce geolocation, with fallback text and an admin debug shortcode.
 
