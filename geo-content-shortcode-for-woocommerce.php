@@ -10,14 +10,21 @@
  * Text Domain: geo-content-shortcode-for-woocommerce
  * Requires at least: 6.0
  * Requires PHP: 7.4
+ * Requires Plugins: woocommerce
  * WC requires at least: 7.0
- * WC tested up to:   11.0.1
+ * WC tested up to:   11.3
  */
 
 // Prevent direct access
 if (!defined('ABSPATH')) {
     exit;
 }
+
+add_action('before_woocommerce_init', function() {
+    if (class_exists(\Automattic\WooCommerce\Utilities\FeaturesUtil::class)) {
+        \Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility('custom_order_tables', __FILE__, true);
+    }
+});
 
 // Define plugin constants
 define('GCSWC_PLUGIN_VERSION', '1.0.0');
